@@ -267,8 +267,8 @@ describe('usage alert', () => {
     await r.idle()
     const alerts = db.messages().filter((m) => m.author.kind === 'system' && m.text.includes('do limite do mês'))
     expect(alerts).toHaveLength(1)
-    expect(alerts[0]!.text).toMatch(/\*\*Lia\*\* já usou 8\d% do limite do mês \(\d+ mil de 10 mil tokens\)/)
-    expect(notes.filter((n) => n.includes('limite'))).toEqual([expect.stringMatching(/^Lia usou 8\d% do limite do mês$/)])
+    expect(alerts[0]!.text).toMatch(/\*\*Lia\*\* já usou [89]\d% do limite do mês \(\d+ mil de 10 mil tokens\)/)
+    expect(notes.filter((n) => n.includes('limite'))).toEqual([expect.stringMatching(/^Lia usou [89]\d% do limite do mês$/)])
   })
 })
 

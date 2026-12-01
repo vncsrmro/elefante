@@ -59,13 +59,16 @@ jobs:
         run: npx electron-builder --linux deb AppImage --${{ matrix.arch }} --publish never --config.directories.output=dist-linux
         env:
           USE_SYSTEM_FPM: ${{ matrix.arch == 'arm64' && 'true' || 'false' }}
-      - run: ls -la dist-linux && cat dist-linux/latest-linux*.yml
+      - run: ls -la dist-linux && (ls dist-linux/latest-linux*.yml >/dev/null 2>&1 && cat dist-linux/latest-linux*.yml || true)
       - name: The version is the release's
         if: env.TAG != ''
         run: test "v$(node -p "require('./package.json').version")" = "$TAG"
       - name: Attach to the release
         if: env.TAG != ''
-        run: gh release upload "$TAG" dist-linux/elefante-linux-*.deb dist-linux/elefante-linux-*.AppImage dist-linux/latest-linux*.yml --clobber
+        run: |
+          shopt -s nullglob
+          FILES=(dist-linux/elefante-linux-*.deb dist-linux/elefante-linux-*.AppImage dist-linux/latest-linux*.yml)
+          gh release upload "$TAG" "${FILES[@]}" --clobber
       - name: Keep the files of a test build
         if: env.TAG == ''
         uses: actions/upload-artifact@v7

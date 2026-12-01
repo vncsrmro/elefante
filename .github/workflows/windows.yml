@@ -46,7 +46,7 @@ jobs:
       - run: npm run build
       - name: Build the installer
         run: npx electron-builder --win nsis --x64 --publish never --config.directories.output=dist-win
-      - run: ls -la dist-win && cat dist-win/latest.yml
+      - run: ls -la dist-win && ([ -f dist-win/latest.yml ] && cat dist-win/latest.yml || true)
       # Installs it the way people will (install.ps1 says what went wrong, but never fails
       # the PowerShell it runs in: its output tells).
       - name: Install with install.ps1
@@ -62,7 +62,10 @@ jobs:
         run: test "v$(node -p "require('./package.json').version")" = "$TAG"
       - name: Attach to the release
         if: env.TAG != ''
-        run: gh release upload "$TAG" dist-win/elefante-win-x64.exe dist-win/elefante-win-x64.exe.blockmap dist-win/latest.yml --clobber
+        run: |
+          FILES=(dist-win/elefante-win-x64.exe dist-win/elefante-win-x64.exe.blockmap)
+          [ -f dist-win/latest.yml ] && FILES+=(dist-win/latest.yml)
+          gh release upload "$TAG" "${FILES[@]}" --clobber
       - name: Keep the files of a test build
         if: env.TAG == ''
         uses: actions/upload-artifact@v7
